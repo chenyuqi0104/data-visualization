@@ -1,0 +1,20 @@
+# 大 PDF（超过 10MB 的矢量文件）
+china_dmsp_map.pdf
+china_dmsp_4panel.pdf
+china_dmsp_change.pdf
+fig_3d_surface.pdf
+fig_radar.pdf
+fig_vector_field.pdf
+fig_polar_curves.pdf
+fig_waterfall.pdf
+fig_donut_stacked.pdf
+poster.pdf
+*_demo.pdf
+
+# Python 缓存
+__pycache__/
+*.pyc
+
+# 系统文件
+.DS_Store
+Thumbs.db

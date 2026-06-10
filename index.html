@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>科研图表绘制 Skill — 科学数据可视化工具</title>
+<style>
+  :root {
+    --bg: #f8f9fb;
+    --card-bg: #ffffff;
+    --text: #2d3436;
+    --text2: #636e72;
+    --accent: #2c6fce;
+    --accent2: #1a4d9e;
+    --border: #e0e5ec;
+    --tag-bg: #eef2f9;
+    --tag-text: #4a6fa5;
+    --shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                 "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+  }
+
+  /* ---- Nav ---- */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(255,255,255,0.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+  }
+  nav .inner {
+    max-width: 1100px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 56px;
+  }
+  nav .logo { font-size: 1.2rem; font-weight: 700; color: var(--accent); }
+  nav .logo span { color: var(--text2); font-weight: 400; font-size: 0.85rem; margin-left: 0.5rem; }
+  nav a { color: var(--text2); text-decoration: none; font-size: 0.9rem; margin-left: 1.8rem; }
+  nav a:hover { color: var(--accent); }
+
+  /* ---- Hero ---- */
+  .hero {
+    text-align: center; padding: 4rem 2rem 3rem;
+    background: linear-gradient(160deg, #f0f4fb 0%, #f8f9fb 40%, #fefefe 100%);
+  }
+  .hero h1 { font-size: 2.6rem; font-weight: 800; color: #1a1a2e; margin-bottom: 0.6rem; }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero .subtitle { font-size: 1.15rem; color: var(--text2); max-width: 600px; margin: 0 auto; }
+  .hero .badge-row { margin-top: 1.5rem; display: flex; gap: 0.6rem; justify-content: center; flex-wrap: wrap; }
+  .badge {
+    display: inline-block; padding: 0.25rem 0.8rem;
+    border-radius: 20px; font-size: 0.8rem; font-weight: 500;
+    background: var(--tag-bg); color: var(--tag-text);
+  }
+
+  /* ---- Section ---- */
+  section { max-width: 1100px; margin: 0 auto; padding: 3rem 2rem; }
+  section h2 {
+    font-size: 1.6rem; font-weight: 700; margin-bottom: 1rem;
+    padding-bottom: 0.5rem; border-bottom: 3px solid var(--accent);
+    display: inline-block;
+  }
+  section h3 { font-size: 1.1rem; font-weight: 600; margin: 1.2rem 0 0.5rem; }
+
+  /* ---- Intro ---- */
+  .intro-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 1.5rem; }
+  .intro-card {
+    background: var(--card-bg); border-radius: 12px; padding: 1.8rem;
+    box-shadow: var(--shadow); border: 1px solid var(--border);
+  }
+  .intro-card .icon { font-size: 1.8rem; margin-bottom: 0.6rem; }
+  .intro-card h4 { font-size: 1.05rem; margin-bottom: 0.5rem; }
+
+  /* ---- Features ---- */
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; margin-top: 1.5rem; }
+  .feat {
+    background: var(--card-bg); border-radius: 10px; padding: 1.4rem;
+    box-shadow: var(--shadow); border: 1px solid var(--border);
+    transition: transform 0.15s;
+  }
+  .feat:hover { transform: translateY(-2px); }
+  .feat .icon { font-size: 1.5rem; margin-bottom: 0.4rem; }
+  .feat h4 { font-size: 0.95rem; margin-bottom: 0.3rem; }
+
+  /* ---- Requirements ---- */
+  .req-list { list-style: none; margin-top: 1rem; }
+  .req-list li {
+    padding: 0.6rem 0; border-bottom: 1px solid var(--border);
+    display: flex; align-items: baseline; gap: 0.6rem;
+  }
+  .req-list li::before { content: "▸"; color: var(--accent); font-weight: bold; flex-shrink: 0; }
+
+  /* ---- Gallery ---- */
+  .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; margin-top: 1.5rem; }
+  .gallery.col3 { grid-template-columns: repeat(3, 1fr); }
+  .gallery.col1 { grid-template-columns: 1fr; }
+  .gallery-item {
+    background: var(--card-bg); border-radius: 12px; overflow: hidden;
+    box-shadow: var(--shadow); border: 1px solid var(--border);
+    transition: transform 0.15s;
+  }
+  .gallery-item:hover { transform: translateY(-3px); box-shadow: 0 6px 24px rgba(0,0,0,0.10); }
+  .gallery-item img { width: 100%; display: block; }
+  .gallery-item .caption {
+    padding: 0.8rem 1rem; font-size: 0.85rem; color: var(--text2);
+    border-top: 1px solid var(--border);
+  }
+  .gallery-item .caption strong { color: var(--text); }
+
+  /* ---- Case Study ---- */
+  .case-study {
+    background: var(--card-bg); border-radius: 14px; padding: 2rem;
+    box-shadow: var(--shadow); border: 1px solid var(--border); margin-top: 2rem;
+  }
+  .case-study h3 { margin-top: 0; font-size: 1.2rem; }
+  .case-study p { color: var(--text2); margin-bottom: 1.2rem; }
+
+  /* ---- Footer ---- */
+  footer {
+    text-align: center; padding: 2rem; color: var(--text2); font-size: 0.85rem;
+    border-top: 1px solid var(--border); margin-top: 2rem;
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  /* ---- Steps ---- */
+  .steps { position: relative; padding-left: 4rem; }
+  .step {
+    display: flex; align-items: flex-start; gap: 1.5rem;
+    position: relative; margin-bottom: 1.8rem;
+  }
+  .step-num {
+    position: absolute; left: -1.5rem; top: 0.5rem;
+    width: 2.8rem; height: 2.8rem; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; font-weight: 800; color: #fff; z-index: 2;
+  }
+  .step-c1 { background: #5b9bd5; }
+  .step-c2 { background: #00c9db; }
+  .step-c3 { background: #51cf66; }
+  .step-c4 { background: #f77f3e; }
+  .step-c5 { background: #9775fa; }
+
+  .step-line {
+    position: absolute; left: -0.1rem; top: 3.4rem;
+    width: 0; height: calc(100% + 0.6rem);
+    border-left: 2px dashed #d0d7e2; z-index: 1;
+  }
+
+  .step-card {
+    background: var(--card-bg); border-radius: 12px; padding: 1.4rem 1.8rem;
+    box-shadow: var(--shadow); border: 1px solid var(--border);
+    flex: 1; margin-left: 2rem;
+    border-left: 4px solid transparent;
+  }
+  .step:has(.step-c1) .step-card { border-left-color: #5b9bd5; }
+  .step:has(.step-c2) .step-card { border-left-color: #00c9db; }
+  .step:has(.step-c3) .step-card { border-left-color: #51cf66; }
+  .step:has(.step-c4) .step-card { border-left-color: #f77f3e; }
+  .step:has(.step-c5) .step-card { border-left-color: #9775fa; }
+
+  .step-card h4 { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.15rem; display: flex; align-items: center; gap: 0.5rem; }
+  .step-sub { font-size: 0.82rem; color: var(--text2); margin-bottom: 0.5rem; font-style: italic; }
+  .step-card p { font-size: 0.9rem; color: var(--text2); line-height: 1.65; }
+  .step-dot {
+    display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .step-dot.step-c1 { background: #5b9bd5; }
+  .step-dot.step-c2 { background: #00c9db; }
+  .step-dot.step-c3 { background: #51cf66; }
+  .step-dot.step-c4 { background: #f77f3e; }
+  .step-dot.step-c5 { background: #9775fa; }
+
+  @media (max-width: 768px) {
+    .steps { padding-left: 0; }
+    .step-num { position: static; width: 2.2rem; height: 2.2rem; font-size: 0.85rem; flex-shrink: 0; }
+    .step-line { display: none; }
+    .step-card { margin-left: 0; }
+    .step { flex-direction: row; align-items: flex-start; }
+  }
+
+  /* ---- Responsive ---- */
+  @media (max-width: 768px) {
+    .intro-grid, .features, .gallery { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 1.8rem; }
+    nav .inner { padding: 0 1rem; }
+    nav a { margin-left: 1rem; font-size: 0.8rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ====== Nav ====== -->
+<nav>
+  <div class="inner">
+    <div class="logo">科研图表绘制 <span>Scientific Figures Skill</span></div>
+    <div>
+      <a href="#intro">介绍</a>
+      <a href="#features">功能</a>
+      <a href="#requirements">要求</a>
+      <a href="#gallery">图库</a>
+      <a href="#more">更多</a>
+      <a href="#case">案例</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ====== Hero ====== -->
+<header class="hero">
+  <h1>用代码绘制 <em>论文级</em> 科研图表</h1>
+  <p class="subtitle">
+    基于 Python + Matplotlib 的科研数据可视化助手，支持折线图、散点图、热力图、中国地图等 15+ 图表类型，
+    自动处理中文字体、高 DPI 输出、矢量 PDF 导出，直接可用于期刊投稿。
+  </p>
+  <div class="badge-row">
+    <span class="badge">Python 3.14+</span>
+    <span class="badge">Matplotlib</span>
+    <span class="badge">Geopandas</span>
+    <span class="badge">PDF / SVG / PNG</span>
+    <span class="badge">300+ DPI</span>
+    <span class="badge">中文字体</span>
+  </div>
+  <div style="margin-top:2rem;">
+    <a href="poster.png" target="_blank" style="text-decoration:none;">
+      <img src="poster.png" alt="Skill海报" loading="lazy"
+           style="max-width:360px;border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,0.2);transition:transform 0.2s;">
+    </a>
+    <p style="font-size:0.8rem;color:var(--text2);margin-top:0.4rem;">点击查看大图</p>
+  </div>
+</header>
+
+<!-- ====== 五步流程 ====== -->
+<section id="intro">
+  <h2>使用流程</h2>
+  <p style="color:var(--text2);margin-bottom:2rem;">在 Claude Code 中输入 <code style="background:#eef2f9;padding:0.15rem 0.4rem;border-radius:4px;">/scientific-figures</code> 启动 Skill，五步从零到论文图表。</p>
+
+  <div class="steps">
+    <!-- Step 01 -->
+    <div class="step">
+      <div class="step-num step-c1">01</div>
+      <div class="step-line"></div>
+      <div class="step-card">
+        <h4><span class="step-dot step-c1"></span>环境自检</h4>
+        <p class="step-sub">一分钟确认就绪</p>
+        <p>Skill 自动检测 Python / Matplotlib / numpy 等关键依赖，中文字体是否可用，确保环境就绪再开始。</p>
+      </div>
+    </div>
+
+    <!-- Step 02 -->
+    <div class="step">
+      <div class="step-num step-c2">02</div>
+      <div class="step-line"></div>
+      <div class="step-card">
+        <h4><span class="step-dot step-c2"></span>描述需求</h4>
+        <p class="step-sub">对话式确认</p>
+        <p>告诉 Skill 你要什么：图表类型、数据来源、输出格式、尺寸比例、配色偏好、期刊要求。信息不全会自动追问。</p>
+      </div>
+    </div>
+
+    <!-- Step 03 -->
+    <div class="step">
+      <div class="step-num step-c3">03</div>
+      <div class="step-line"></div>
+      <div class="step-card">
+        <h4><span class="step-dot step-c3"></span>生成代码</h4>
+        <p class="step-sub">自动编写脚本</p>
+        <p>Skill 匹配最佳模板，编写 Python 脚本。自动处理中文字体、高 DPI 输出、矢量 PDF 导出等细节。</p>
+      </div>
+    </div>
+
+    <!-- Step 04 -->
+    <div class="step">
+      <div class="step-num step-c4">04</div>
+      <div class="step-line"></div>
+      <div class="step-card">
+        <h4><span class="step-dot step-c4"></span>运行导出</h4>
+        <p class="step-sub">一键生成双格式</p>
+        <p>执行脚本，同时输出 PDF 矢量文件（期刊/LaTeX 投稿）和 PNG 位图（PPT/Word/网页），400 DPI 高分辨率。</p>
+      </div>
+    </div>
+
+    <!-- Step 05 -->
+    <div class="step">
+      <div class="step-num step-c5">05</div>
+      <div class="step-card" style="margin-bottom:0;">
+        <h4><span class="step-dot step-c5"></span>迭代优化</h4>
+        <p class="step-sub">不满意随时改</p>
+        <p>换配色、改标注、调尺寸、增删子图、加显著性标注…… 对话中说一句，Skill 秒级重绘，从初稿到终稿一气呵成。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== 功能 ====== -->
+<section id="features">
+  <h2>支持图表类型</h2>
+  <div class="features">
+    <div class="feat">
+      <div class="icon">📈</div>
+      <h4>折线图</h4>
+      <p style="color:var(--text2);font-size:0.85rem;">多系列 · 误差棒 · 填充区域 · 双 Y 轴 · 对数坐标</p>
+    </div>
+    <div class="feat">
+      <div class="icon">●</div>
+      <h4>散点图</h4>
+      <p style="color:var(--text2);font-size:0.85rem;">分类着色 · 拟合线 · 色彩映射 · 气泡大小映射</p>
+    </div>
+    <div class="feat">
+      <div class="icon">📊</div>
+      <h4>柱状图</h4>
+      <p style="color:var(--text2);font-size:0.85rem;">分组 · 堆叠 · 误差棒 · 显著性标注</p>
+    </div>
+    <div class="feat">
+      <div class="icon">📦</div>
+      <h4>箱线图 & 小提琴图</h4>
+      <p style="color:var(--text2);font-size:0.85rem;">多组对比 · 散点叠加 · 均值/中位数 · 异常值</p>
+    </div>
+    <div class="feat">
+      <div class="icon">🔥</div>
+      <h4>热力图</h4>
+      <p style="color:var(--text2);font-size:0.85rem;">相关性矩阵 · 混淆矩阵 · 年度面板 · 数值标注</p>
+    </div>
+    <div class="feat">
+      <div class="icon">🗺️</div>
+      <h4>地图可视化</h4>
+      <p style="color:var(--text2);font-size:0.85rem;">中国省份 · Choropleth · 九段线 · 南海插图 · 气泡叠加</p>
+    </div>
+    <div class="feat">
+      <div class="icon">⊞</div>
+      <h4>多子图组合</h4>
+      <p style="color:var(--text2);font-size:0.85rem;">GridSpec 布局 · ABCD 标注 · 共用坐标轴 · 不均匀分割</p>
+    </div>
+    <div class="feat">
+      <div class="icon">🔷</div>
+      <h4>示意图</h4>
+      <p style="color:var(--text2);font-size:0.85rem;">流程图 · 实验装置 · 模型架构 · 箭头标注</p>
+    </div>
+    <div class="feat">
+      <div class="icon">📉</div>
+      <h4>统计图</h4>
+      <p style="color:var(--text2);font-size:0.85rem;">直方图 · KDE 密度 · Q-Q 图 · 经验累积分布</p>
+    </div>
+    <div class="feat">
+      <div class="icon">🧊</div>
+      <h4>3D 曲面图</h4>
+      <p style="color:var(--text2);font-size:0.85rem;">曲面渲染 · 等高线投影 · 色彩映射 · 旋转视角</p>
+    </div>
+    <div class="feat">
+      <div class="icon">🕸️</div>
+      <h4>雷达图</h4>
+      <p style="color:var(--text2);font-size:0.85rem;">多指标对比 · 填充雷达 · 极坐标 · 性能评估</p>
+    </div>
+    <div class="feat">
+      <div class="icon">🧲</div>
+      <h4>向量场 / 流线图</h4>
+      <p style="color:var(--text2);font-size:0.85rem;">quiver 向量 · streamplot · 电场/流场 · 梯度可视化</p>
+    </div>
+    <div class="feat">
+      <div class="icon">🌸</div>
+      <h4>极坐标曲线</h4>
+      <p style="color:var(--text2);font-size:0.85rem;">玫瑰曲线 · 蝴蝶曲线 · 心形线 · 螺旋线 · 参数方程</p>
+    </div>
+    <div class="feat">
+      <div class="icon">📶</div>
+      <h4>瀑布图</h4>
+      <p style="color:var(--text2);font-size:0.85rem;">增量分解 · 累积变化 · 正负贡献 · 终值汇总</p>
+    </div>
+    <div class="feat">
+      <div class="icon">🍩</div>
+      <h4>环形图 / 堆叠图</h4>
+      <p style="color:var(--text2);font-size:0.85rem;">嵌套环形 · 水平堆叠 · 层级占比 · 分季对比</p>
+    </div>
+  </div>
+</section>
+
+<!-- ====== 画图要求 ====== -->
+<section id="requirements">
+  <h2>画图要求与规范</h2>
+  <p style="color:var(--text2);margin-top:1rem;">
+    为保证图表质量达到期刊发表标准，Skill 遵循以下规范：
+  </p>
+  <ul class="req-list">
+    <li><strong>分辨率：</strong>位图输出 ≥ 300 DPI，矢量图用 PDF/SVG 格式优先</li>
+    <li><strong>字体大小：</strong>最终尺寸下不小于 7pt（Nature 最低要求），坐标轴标签 9-11pt</li>
+    <li><strong>线宽：</strong>最终尺寸下不小于 0.5pt，默认 1.5pt</li>
+    <li><strong>中文字体：</strong>自动检测 SimHei / Microsoft YaHei，无中文字体时回退到英文标注</li>
+    <li><strong>配色：</strong>使用 ColorBrewer / Viridis / Inferno 等色盲友好配色，兼顾灰度打印</li>
+    <li><strong>尺寸匹配：</strong>单栏 89mm、双栏 183mm；比例可选 4:3、16:9、黄金比例 1.618:1</li>
+    <li><strong>输出双格式：</strong>PDF（矢量，期刊/LaTeX） + PNG（位图，PPT/Word）</li>
+    <li><strong>标注规范：</strong>多子图用 (A)(B)(C)(D) 标注；坐标轴含物理量和单位</li>
+    <li><strong>图形元素：</strong>散点边缘描边提高辨识度；误差棒 capsize=3；网格线虚线半透明</li>
+    <li><strong>颜色条：</strong>水平放置于图下方，标签说明物理量和单位</li>
+  </ul>
+</section>
+
+<!-- ====== 图库：模板 ====== -->
+<section id="gallery">
+  <h2>模板 Demo 图库</h2>
+  <p style="color:var(--text2);margin-bottom:0.5rem;">
+    内置 7 种模板，每种均可生成 PDF + PNG 双格式，点开即可预览。
+  </p>
+
+  <h3>统计图表</h3>
+  <div class="gallery">
+    <div class="gallery-item">
+      <img src="line_chart_demo.png" alt="折线图" loading="lazy">
+      <div class="caption"><strong>折线图</strong> — 多系列 + 误差填充 + 图例</div>
+    </div>
+    <div class="gallery-item">
+      <img src="scatter_demo.png" alt="散点图" loading="lazy">
+      <div class="caption"><strong>散点图</strong> — 分类着色（左）+ 色彩映射（右）+ 线性拟合</div>
+    </div>
+    <div class="gallery-item">
+      <img src="bar_chart_demo.png" alt="柱状图" loading="lazy">
+      <div class="caption"><strong>柱状图</strong> — 分组（左）+ 堆叠（右）+ 误差棒</div>
+    </div>
+    <div class="gallery-item">
+      <img src="box_violin_demo.png" alt="箱线图" loading="lazy">
+      <div class="caption"><strong>箱线图 & 小提琴图</strong> — 散点叠加 + 显著性标注</div>
+    </div>
+    <div class="gallery-item">
+      <img src="heatmap_demo.png" alt="热力图" loading="lazy">
+      <div class="caption"><strong>热力图</strong> — 相关系数矩阵（左）+ 混淆矩阵（右）</div>
+    </div>
+    <div class="gallery-item">
+      <img src="multi_panel_demo.png" alt="多子图" loading="lazy">
+      <div class="caption"><strong>多子图组合</strong> — GridSpec 不均匀布局 + ABCD 标注</div>
+    </div>
+  </div>
+
+  <h3 style="margin-top:2rem;">示意图</h3>
+  <div class="gallery col1">
+    <div class="gallery-item">
+      <img src="schematic_demo.png" alt="示意图" loading="lazy" style="max-width:700px;margin:0 auto;">
+      <div class="caption"><strong>流程图式示意图</strong> — 圆角框 + 箭头 + 分阶段标注</div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== 更多图表类型 ====== -->
+<section id="more">
+  <h2>更多科研图表类型</h2>
+  <p style="color:var(--text2);margin-bottom:1rem;">
+    除了基础统计图表，Skill 还支持物理/数学/工程/商业等领域的专业图表类型。
+  </p>
+
+  <h3>3D & 向量场</h3>
+  <div class="gallery">
+    <div class="gallery-item">
+      <img src="fig_3d_surface.png" alt="3D曲面图" loading="lazy">
+      <div class="caption"><strong>3D 曲面图</strong> — 势能曲面 + 等高线投影到基底，Spectral 配色</div>
+    </div>
+    <div class="gallery-item">
+      <img src="fig_vector_field.png" alt="向量场" loading="lazy">
+      <div class="caption"><strong>向量场 & 流线图</strong> — 点电荷电场（左）+ 旋转流场 streamplot（右）</div>
+    </div>
+  </div>
+
+  <h3 style="margin-top:1.5rem;">极坐标 & 特殊图表</h3>
+  <div class="gallery">
+    <div class="gallery-item">
+      <img src="fig_radar.png" alt="雷达图" loading="lazy">
+      <div class="caption"><strong>雷达图</strong> — 三模型八指标性能对比，半透明填充</div>
+    </div>
+    <div class="gallery-item">
+      <img src="fig_polar_curves.png" alt="极坐标曲线" loading="lazy">
+      <div class="caption"><strong>极坐标参数方程</strong> — 玫瑰曲线/蝴蝶曲线/心形线/阿基米德螺旋</div>
+    </div>
+    <div class="gallery-item">
+      <img src="fig_waterfall.png" alt="瀑布图" loading="lazy">
+      <div class="caption"><strong>瀑布图</strong> — 增量分解，绿增红减，虚线连接，终值突出</div>
+    </div>
+    <div class="gallery-item">
+      <img src="fig_donut_stacked.png" alt="环形图" loading="lazy">
+      <div class="caption"><strong>嵌套环形图 & 堆叠柱状图</strong> — 双环占比 + 分季堆叠</div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== 案例研究 ====== -->
+<section id="case">
+  <h2>实际案例：中国夜间灯光分析</h2>
+  <div class="case-study">
+    <h3>DMSP/OLS 中国各省夜间灯光强度可视化</h3>
+    <p>
+      数据来源：DMSP/OLS 校正后夜间灯光数据（1992-2013）+ 2023 年省级行政区划 Shapefile。
+      使用 Geopandas 加载矢量底图，Matplotlib 绘制 Choropleth + Inferno 热力图配色，
+      九段线虚线标注，南海诸岛插图。
+    </p>
+    <div class="gallery col3">
+      <div class="gallery-item">
+        <img src="china_dmsp_map.png" alt="中国夜间灯光地图" loading="lazy">
+        <div class="caption"><strong>单年地图</strong> — 2013 年夜光配色 + 颜色条</div>
+      </div>
+      <div class="gallery-item">
+        <img src="china_dmsp_4panel.png" alt="四年度对比" loading="lazy">
+        <div class="caption"><strong>四年度对比</strong> — 1992 / 1999 / 2006 / 2013</div>
+      </div>
+      <div class="gallery-item">
+        <img src="china_dmsp_change.png" alt="变化分析" loading="lazy">
+        <div class="caption"><strong>变化分析</strong> — 绝对变化量（左）+ 增长率%（右）</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== Footer ====== -->
+<footer>
+  <p>科研图表绘制 Skill · 基于 <a href="#">Claude Code</a> 构建</p>
+  <p style="margin-top:0.3rem;">Python + Matplotlib + Geopandas · 适配 Nature / Science / IEEE / Elsevier</p>
+</footer>
+
+</body>
+</html>

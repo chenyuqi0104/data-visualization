@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数据可视化分析报告 — 科研图表绘制 Skill</title>
+<style>
+  :root {
+    --text: #1a1a2e; --text2: #4a4a60; --accent: #2c6fce;
+    --border: #d5dae0; --bg: #fcfcfd; --code-bg: #f4f5f8; --table-h: #eef2f9;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", sans-serif;
+    color: var(--text); background: #e8eaf0; line-height: 1.8;
+  }
+
+  /* 封面 */
+  .cover {
+    background: linear-gradient(160deg, #0b0d1a 0%, #13172e 40%, #1a1f3d 100%);
+    color: #e8eaf0; text-align: center; padding: 6rem 2rem 4rem;
+    position: relative; overflow: hidden;
+  }
+  .cover::before {
+    content: ''; position: absolute; top: -50%; left: -30%;
+    width: 160%; height: 160%;
+    background: radial-gradient(circle at 30% 40%, rgba(91,155,213,0.15) 0%, transparent 60%),
+                radial-gradient(circle at 70% 60%, rgba(151,117,250,0.10) 0%, transparent 55%);
+  }
+  .cover > * { position: relative; z-index: 1; }
+  .cover h1 { font-size: 2.8rem; font-weight: 800; letter-spacing: 0.12em; margin-bottom: 0.8rem; }
+  .cover .sub { font-size: 1.15rem; color: #8b90a8; margin-bottom: 1.5rem; }
+  .cover .meta { font-size: 0.9rem; color: #535878; }
+  .cover .line {
+    width: 100px; height: 3px; margin: 1.5rem auto;
+    background: linear-gradient(90deg, #5b9bd5, #00c9db, #51cf66, #f77f3e, #9775fa);
+    border-radius: 2px;
+  }
+
+  /* 正文页 */
+  .page {
+    max-width: 860px; margin: 2rem auto; background: #fff;
+    border-radius: 6px; box-shadow: 0 2px 20px rgba(0,0,0,0.08);
+    padding: 3.5rem 4rem;
+  }
+  @media (max-width: 768px) { .page { margin: 0; border-radius: 0; padding: 2rem 1.5rem; } }
+
+  h2 {
+    font-size: 1.5rem; font-weight: 700; margin: 2.8rem 0 1rem;
+    padding-bottom: 0.5rem; border-bottom: 2.5px solid var(--accent);
+  }
+  h2:first-of-type { margin-top: 0; }
+  h3 { font-size: 1.15rem; font-weight: 600; margin: 1.6rem 0 0.6rem; }
+  h4 { font-size: 1rem; font-weight: 600; margin: 1rem 0 0.4rem; }
+  p { color: var(--text2); margin-bottom: 0.8rem; font-size: 0.95rem; }
+  ul, ol { color: var(--text2); margin: 0.5rem 0 1rem 1.5rem; font-size: 0.95rem; }
+  li { margin-bottom: 0.3rem; }
+
+  table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.5rem; font-size: 0.9rem; }
+  th { background: var(--table-h); font-weight: 600; text-align: left; padding: 0.6rem 0.8rem; border: 1px solid var(--border); }
+  td { padding: 0.5rem 0.8rem; border: 1px solid var(--border); color: var(--text2); }
+  tr:nth-child(even) td { background: #fafbfc; }
+
+  figure { margin: 1.8rem 0; text-align: center; }
+  figure img { max-width: 100%; border-radius: 6px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); border: 1px solid var(--border); }
+  figure figcaption { font-size: 0.85rem; color: #888; margin-top: 0.5rem; }
+
+  /* 流程 */
+  .flow { counter-reset: flow; list-style: none; margin: 1.5rem 0; padding: 0; }
+  .flow li {
+    counter-increment: flow; position: relative; padding: 1.2rem 1.5rem 1.2rem 4rem;
+    margin-bottom: 1rem; background: #f8f9fb; border-radius: 8px;
+    border-left: 4px solid var(--accent);
+  }
+  .flow li::before {
+    content: counter(flow, decimal-leading-zero);
+    position: absolute; left: 0.8rem; top: 1.1rem;
+    width: 2.2rem; height: 2.2rem; border-radius: 50%;
+    color: #fff; font-size: 0.85rem; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .flow li:nth-child(1) { border-left-color: #5b9bd5; } .flow li:nth-child(1)::before { background: #5b9bd5; }
+  .flow li:nth-child(2) { border-left-color: #00c9db; } .flow li:nth-child(2)::before { background: #00c9db; }
+  .flow li:nth-child(3) { border-left-color: #51cf66; } .flow li:nth-child(3)::before { background: #51cf66; }
+  .flow li:nth-child(4) { border-left-color: #f77f3e; } .flow li:nth-child(4)::before { background: #f77f3e; }
+  .flow li:nth-child(5) { border-left-color: #9775fa; } .flow li:nth-child(5)::before { background: #9775fa; }
+  .flow li strong { display: block; font-size: 1.05rem; margin-bottom: 0.2rem; color: var(--text); }
+  .flow li p { margin: 0; font-size: 0.9rem; }
+
+  /* 信息框 */
+  .info-box {
+    background: #eef5fb; border: 1px solid #c8ddf5; border-radius: 8px;
+    padding: 1.2rem 1.5rem; margin: 1.2rem 0;
+  }
+  .info-box strong { color: #2c6fce; }
+
+  .highlight-box {
+    background: #fff8e6; border: 1px solid #f0d78c; border-radius: 8px;
+    padding: 1.2rem 1.5rem; margin: 1.2rem 0;
+  }
+  .highlight-box strong { color: #c78520; }
+
+  /* 目录 */
+  .toc { background: #f8f9fb; border-radius: 8px; padding: 1.5rem 2rem; margin: 1.5rem 0; }
+  .toc h3 { margin-top: 0; }
+  .toc ol { margin-left: 1.2rem; }
+  .toc a { color: var(--accent); text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+
+  /* 打印 */
+  @media print {
+    body { background: #fff; }
+    .page { box-shadow: none; margin: 0; max-width: 100%; border-radius: 0; page-break-after: always; }
+    .page:last-child { page-break-after: auto; }
+    .cover { page-break-after: always; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============================  封面  ============================ -->
+<div class="cover">
+  <h1>科 研 图 表 绘 制</h1>
+  <div class="line"></div>
+  <p class="sub">基于 Python + Matplotlib 的自动化数据可视化 Skill<br>— 以中国夜间灯光数据为例 —</p>
+  <p class="meta" style="margin-top:2.5rem;">2026 年 6 月</p>
+</div>
+
+<!-- ============================  正文  ============================ -->
+<div class="page">
+
+<div class="toc">
+  <h3>目 录</h3>
+  <ol>
+    <li><a href="#s1">引言</a></li>
+    <li><a href="#s2">Skill 概述</a></li>
+    <li><a href="#s3">使用方法</a></li>
+    <li><a href="#s4">图表类型与规范</a></li>
+    <li><a href="#s5">案例：中国夜间灯光数据可视化</a></li>
+    <li><a href="#s6">总结</a></li>
+  </ol>
+</div>
+
+<!-- ===== 1. 引言 ===== -->
+<h2 id="s1">1. 引言</h2>
+
+<p>
+数据可视化是科学研究和数据分析中的核心环节。一张精心制作的图表能够直观揭示数据规律，
+有力支撑研究结论，同时提升论文的学术表达水平。然而，传统制图工具存在学习门槛高、
+手动操作繁琐、难以批量处理、中文支持差等问题。
+</p>
+<p>
+本文档介绍一套基于 Python 生态的<strong>科研图表自动生成系统（Scientific Figures Skill）</strong>。
+用户仅需用自然语言描述需求，系统即可自动编写代码、运行并输出符合国际期刊标准的高质量图表。
+下文将从 Skill 架构、使用流程、功能规范以及一个完整的实际案例展开论述。
+</p>
+
+<!-- ===== 2. Skill 概述 ===== -->
+<h2 id="s2">2. Skill 概述</h2>
+
+<h3>2.1 什么是 Skill</h3>
+
+<p>
+科研图表绘制 Skill 是一个运行在 Claude Code 平台上的自动化制图模块。Skill 本质上是一套
+预定义的 Prompt 指令集，配合可复用的 Python 代码模板，实现在对话界面中完成从「需求输入」
+到「图表输出」的完整闭环。用户只需在对话框中输入
+<code style="background:var(--code-bg);padding:0.15rem 0.4rem;border-radius:4px;">/scientific-figures</code> 即可激活。
+</p>
+
+<h3>2.2 技术架构</h3>
+
+<table>
+  <tr><th style="width:25%;">技术组件</th><th style="width:20%;">选型</th><th>说明</th></tr>
+  <tr><td>编程语言</td><td>Python 3.14</td><td>科学计算生态最为完善</td></tr>
+  <tr><td>核心绑图库</td><td>Matplotlib 3.9+</td><td>2D/3D 绑图，支持所有图表类型</td></tr>
+  <tr><td>数值计算</td><td>NumPy</td><td>数组运算、数学函数、随机生成</td></tr>
+  <tr><td>数据处理</td><td>Pandas</td><td>CSV/Excel 读写、数据清洗与变换</td></tr>
+  <tr><td>地理信息</td><td>Geopandas + Fiona</td><td>Shapefile 加载、投影转换、空间合并</td></tr>
+  <tr><td>图像支持</td><td>Pillow</td><td>位图读写与格式转换</td></tr>
+  <tr><td>运行平台</td><td>Claude Code CLI</td><td>对话式交互、脚本执行、文件管理</td></tr>
+</table>
+
+<h3>2.3 设计理念</h3>
+
+<div class="info-box">
+  <p><strong>声明式制图：</strong>用户只需描述「画什么」（图表类型、数据来源、样式要求），
+  系统负责「怎么画」（代码生成、参数配置、格式导出）。</p>
+  <p><strong>最佳实践内置：</strong>期刊尺寸规范、色盲友好配色、高 DPI 设置、中文字体处理等
+  常见痛点已预先解决，用户无需手动调整。</p>
+  <p><strong>双格式输出：</strong>每次生成同时输出 PDF（矢量，适配 LaTeX 和期刊投稿）
+  和 PNG（位图，适配 PPT 和 Word），满足不同使用场景。</p>
+  <p><strong>对话式迭代：</strong>不满意时直接在对话中给反馈，系统秒级重新生成，极大缩短
+  「初稿→终稿」的迭代周期。</p>
+</div>
+
+<!-- ===== 3. 使用方法 ===== -->
+<h2 id="s3">3. 使用方法</h2>
+
+<p>Skill 的完整使用流程分为五个步骤，每个步骤由 Skill 自动驱动，用户仅需自然语言交互：</p>
+
+<ol class="flow">
+  <li>
+    <strong>环境自检 — 一分钟确认就绪</strong>
+    <p>Skill 启动后首先自动检查 Python 环境、核心依赖库（Matplotlib / NumPy / Pandas）、
+    中文字体可用性等，确保运行环境满足制图要求。若缺少依赖，Skill 会给出安装指令。</p>
+  </li>
+  <li>
+    <strong>描述需求 — 对话式确认</strong>
+    <p>用户以自然语言告知图表需求：类型（折线/散点/柱状/地图等）、数据来源（文件路径或直接提供数值）、
+    输出格式（PDF/SVG/PNG）、尺寸比例、配色偏好、是否需要中文标注、目标期刊等。信息不完整时 Skill 会主动追问。</p>
+  </li>
+  <li>
+    <strong>生成代码 — 自动编写脚本</strong>
+    <p>Skill 从内置的 7 个模板库中匹配最合适的模板，自动编写完整的 Python 脚本。脚本自动包含：
+    中文字体配置、高 DPI 输出设置、期刊标准尺寸、专业配色方案。对于地图类图表，自动处理九段线、南海插图等细节。</p>
+  </li>
+  <li>
+    <strong>运行导出 — 一键生成双格式</strong>
+    <p>执行脚本，同时生成 PDF 矢量文件（可无限缩放，适配 LaTeX 投稿）和 PNG 位图文件
+    （400 DPI 高分辨率，适配 PPT/Word/网页嵌入）。</p>
+  </li>
+  <li>
+    <strong>迭代优化 — 不满意随时改</strong>
+    <p>用户查看效果后可继续用自然语言提出修改意见，例如「换成红蓝对比色」「加上显著性标注」
+    「拆成 2×2 子图」「字体调大一号」等，Skill 即时重新生成。</p>
+  </li>
+</ol>
+
+<!-- ===== 4. 功能与规范 ===== -->
+<h2 id="s4">4. 图表类型与质量规范</h2>
+
+<h3>4.1 支持的图表类型</h3>
+
+<p>Skill 支持 15 种科研图表，覆盖统计、地理、物理、工程等多领域需求：</p>
+
+<table>
+  <tr><th style="width:5%;">#</th><th style="width:22%;">类型</th><th>功能要点</th></tr>
+  <tr><td>1</td><td>折线图</td><td>多系列、误差棒、填充区域、双 Y 轴</td></tr>
+  <tr><td>2</td><td>散点图</td><td>分类着色、线性拟合、色彩映射、气泡映射</td></tr>
+  <tr><td>3</td><td>柱状图</td><td>分组、堆叠、误差棒、显著性标注</td></tr>
+  <tr><td>4</td><td>箱线图 & 小提琴图</td><td>多组对比、散点叠加、均值/中位数</td></tr>
+  <tr><td>5</td><td>热力图</td><td>相关性矩阵、混淆矩阵、年度面板</td></tr>
+  <tr><td>6</td><td>地图可视化</td><td>中国省级 Choropleth、九段线、南海插图</td></tr>
+  <tr><td>7</td><td>3D 曲面图</td><td>曲面渲染、等高线投影、色彩映射</td></tr>
+  <tr><td>8</td><td>雷达图</td><td>多指标对比、半透明填充</td></tr>
+  <tr><td>9</td><td>向量场 / 流线图</td><td>Quiver 向量、Streamplot 流场</td></tr>
+  <tr><td>10</td><td>极坐标曲线</td><td>玫瑰曲线、蝴蝶曲线、心形线、螺旋线</td></tr>
+  <tr><td>11</td><td>瀑布图</td><td>增量分解、正负贡献、累积变化</td></tr>
+  <tr><td>12</td><td>环形图 / 堆叠图</td><td>嵌套环形占比、水平堆叠构成</td></tr>
+  <tr><td>13</td><td>多子图组合</td><td>GridSpec 布局、ABCD 标注、不均匀分割</td></tr>
+  <tr><td>14</td><td>示意图</td><td>流程图、模块架构、箭头标注</td></tr>
+  <tr><td>15</td><td>统计图</td><td>直方图、核密度估计、Q-Q 图</td></tr>
+</table>
+
+<h3>4.2 质量规范</h3>
+
+<p>所有图表遵循以下质量标准，确保达到国际期刊发表要求：</p>
+
+<table>
+  <tr><th style="width:22%;">规范项</th><th>具体要求</th></tr>
+  <tr><td>分辨率</td><td>位图 ≥ 300 DPI（默认 400），矢量优先 PDF</td></tr>
+  <tr><td>字体</td><td>最终尺寸下 ≥ 7pt，轴标签 9–11pt，标题 12pt</td></tr>
+  <tr><td>线宽</td><td>≥ 0.5pt，默认 1.5pt</td></tr>
+  <tr><td>中文</td><td>自动检测 SimHei / Microsoft YaHei</td></tr>
+  <tr><td>配色</td><td>ColorBrewer / Viridis / Inferno，兼顾色盲友好与灰度打印</td></tr>
+  <tr><td>尺寸</td><td>内置 Nature/Science/IEEE/Elsevier 规范，支持 4:3/16:9/黄金比例</td></tr>
+</table>
+
+<!-- ===== 5. 案例 ===== -->
+<h2 id="s5">5. 案例：中国夜间灯光数据可视化</h2>
+
+<h3>5.1 数据说明</h3>
+
+<div class="info-box">
+  <p><strong>灯光数据：</strong>DMSP/OLS 校正后夜间灯光影像数据，时间跨度 1992–2013 年，
+  共 749 条记录，覆盖 34 个省级行政区。每个数据点包含省份名称、年份和 DN 值（Digital Number，反映灯光辐射强度，值越大表示夜间人类活动越密集）。</p>
+  <p style="margin-top:0.5rem;"><strong>地图数据：</strong>2023 年中国省级行政区划矢量数据（Shapefile 格式），
+  含省级边界（34 个省级行政单位）、国界线、九段线三个图层。</p>
+</div>
+
+<h3>5.2 制图流程</h3>
+
+<ol>
+  <li><strong>数据加载：</strong>使用 Pandas 读取 Excel 格式的灯光数据，Geopandas 加载 Shapefile 矢量地图。</li>
+  <li><strong>省名对齐：</strong>灯光数据中的「台湾」与地图中的「台湾省」进行映射对齐，使用 Pandas merge 完成属性关联。</li>
+  <li><strong>配色选择：</strong>主图使用 Inferno 热力图配色（黑→紫红→橙黄渐变），模拟夜光视觉；变化图使用 RdBu_r（红蓝双极，突出正负变化）和 RdYlGn（红黄绿，突出增长幅度）。</li>
+  <li><strong>地理细节：</strong>九段线以灰色虚线标注，右下角嵌入南海诸岛缩略图，主图范围限定于 73°E–136°E / 17°N–55°N。</li>
+  <li><strong>多图布局：</strong>使用 Matplotlib GridSpec 实现不规则子图排列，统一色阶便于跨年对比。</li>
+</ol>
+
+<h3>5.3 成果展示</h3>
+
+<figure>
+  <img src="china_dmsp_map.png" alt="中国夜间灯光地图（2013）">
+  <figcaption><strong>图 1：</strong>中国各省夜间灯光强度分布（2013 年）。采用 Inferno 热力图配色模拟夜光效果，
+  颜色越亮表示 DN 值越高、夜间人类活动越密集。右下角嵌入南海诸岛缩略图，九段线以灰色虚线标注。
+  DN 值范围 0.03–51.05，均值 9.56，中位数 4.19。</figcaption>
+</figure>
+
+<figure>
+  <img src="china_dmsp_4panel.png" alt="四年度灯光对比">
+  <figcaption><strong>图 2：</strong>四年度灯光强度时空对比（1992 / 1999 / 2006 / 2013）。
+  四子图使用统一 Inferno 色阶，可直接横向对比。可观察到东部沿海和京津冀地区灯光强度随时间显著增强，
+  而西部地区变化幅度较小，空间不均衡特征明显。</figcaption>
+</figure>
+
+<figure>
+  <img src="china_dmsp_change.png" alt="灯光变化分析">
+  <figcaption><strong>图 3：</strong>灯光强度变化分析（1992 → 2013）。(a) 绝对变化量，RdBu_r 双极配色，
+  红色代表 DN 增加、蓝色代表减少（本数据均为正增长）；(b) 增长率百分比，RdYlGn 配色，
+  颜色越深表示相对增长越高。中部省份（如江苏 +221.9%）虽绝对增量不及沿海，但相对增速显著。</figcaption>
+</figure>
+
+<h3>5.4 分析结论</h3>
+
+<table>
+  <tr><th style="width:25%;">指标</th><th style="width:25%;">1992 年</th><th style="width:25%;">2013 年</th><th style="width:25%;">变化</th></tr>
+  <tr><td>全国 DN 总和</td><td>179.8</td><td>324.9</td><td style="color:#E41A1C;font-weight:600;">+80.7%</td></tr>
+  <tr><td>全国 DN 均值</td><td>5.29</td><td>9.56</td><td style="color:#E41A1C;font-weight:600;">+80.7%</td></tr>
+  <tr><td>全国 DN 中位数</td><td>1.08</td><td>4.19</td><td style="color:#E41A1C;font-weight:600;">+287.9%</td></tr>
+  <tr><td>最高值省份</td><td>香港 47.96</td><td>澳门 51.05</td><td>—</td></tr>
+</table>
+
+<div class="highlight-box">
+  <strong>核心发现：</strong>
+  <p style="margin-top:0.5rem;">1992–2013 年间，中国整体夜间灯光强度增长约 <strong>81%</strong>，与同期经济高速增长和快速城镇化趋势一致。
+  从空间格局看，东部沿海（华东、华北）灯光强度远高于中西部，呈现典型的「沿海—内陆」梯度衰减。
+  中位数增速（288%）远高于均值（81%），表明低 DN 省份相对追赶效应显著，但绝对差距仍在扩大。
+  增长最快的省份集中在长三角（上海 +22.5、江苏 +11.2）和珠三角地区，
+  西部省份（青海 +0.11、新疆 +0.35）绝对增量极低。</p>
+</div>
+
+<!-- ===== 6. 总结 ===== -->
+<h2 id="s6">6. 总结</h2>
+
+<p>
+本文档系统介绍了<strong>科研图表绘制 Skill</strong> 的技术架构、使用流程和图表质量规范，
+并以中国 1992–2013 年 DMSP/OLS 夜间灯光数据为案例，展示了从数据加载、省名对齐、
+地图绘制到多年度对比分析的全流程自动化制图能力。
+</p>
+<p>
+该 Skill 的核心价值在于：将科研制图中繁琐的技术细节（字体配置、DPI 设置、期刊尺寸适配、
+色盲友好配色）封装为自动化流程，让研究人员得以将精力聚焦于数据分析和科学发现本身。
+对话式交互模式进一步降低了使用门槛 —— 无需编写代码，只需用自然语言描述需求即可获得
+符合国际期刊发表标准的高质量图表。
+</p>
+<p style="color:var(--accent);font-weight:600;">
+未来可将该 Skill 拓展至更多数据格式（NetCDF、HDF5）、增加交互式图表（Plotly）、
+集成统计检验自动标注等功能，持续提升科研可视化的效率与质量。
+</p>
+
+</div>
+
+</body>
+</html>
